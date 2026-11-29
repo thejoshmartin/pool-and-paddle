@@ -11,7 +11,7 @@ import {
   defaultAllowanceFor, reimbursementDefaultsFor, payerChangePatch, normalizePurchase, netCost, paymentBadge,
   summarizePurchases, fundingSource, reimbursementsDue, allowanceCredits, allowancePool,
   groupByOrder, newOrderGroupId, returnsClosingSoon, localISODate, daysBetween, statusChangePatch, formDefaultsTouched,
-  purchaseComputedTotal, totalSuggestionNeeded,
+  purchaseComputedTotal, totalSuggestionNeeded, defaultSubCategory,
 } from "./lib/purchases-logic.js";
 import { matchesFinishSearch, buildRoomCopies, mergeFinishes, finishItemField, furnitureField, roomField, tombstone, BUDGET_FIELD, partitionFinishFields } from "./lib/design-logic.js";
 import { bundleIdFromHtml, isNewVersionAvailable } from "./lib/app-version.js";
@@ -30,6 +30,7 @@ import {
   groupShoppingItems, sanitizeShoppingSettings, buildPurchaseFromShopping,
   buildExportBundle, validateResults, mergeResults, buildPrintHtml, priceChangedSinceApproval,
 } from "./lib/shopping-logic.js";
+import { isResultsV2, validateResultsV2, buildV2Plan, selectV2Saves, V2_PLACED_IN_SERVICE } from "./lib/agent-v2-logic.js";
 
 // ─── DATA ───────────────────────────────────────────────────────────────────
 
@@ -3562,7 +3563,7 @@ function PurchaseForm({ initial, onSave, onCancel, propertyId, isMobile, draftKe
         {field("Item / Description", <input autoFocus style={ppInput} value={d.description} onChange={e => set({ description: e.target.value })} placeholder="e.g. Blanco undermount sink" />)}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
-        {field("Trade", <select style={ppInput} value={d.trade} onChange={e => { const trade = e.target.value; const patch = { trade, assetClass: d.assetClass || suggestAssetClass(trade) }; if (!allowanceTouched.current) patch.allowanceCategory = allowanceFor(trade, d.purchasedBy); set(patch); }}><option value="">—</option>{PURCHASE_TRADES.map(t => <option key={t} value={t}>{t}</option>)}</select>)}
+        {field("Trade", <select style={ppInput} value={d.trade} onChange={e => { const trade = e.target.value; const patch = { trade, assetClass: d.assetClass || suggestAssetClass(trade), subCategory: d.subCategory || defaultSubCategory({ trade, description: d.description }) }; if (!allowanceTouched.current) patch.allowanceCategory = allowanceFor(trade, d.purchasedBy); set(patch); }}><option value="">—</option>{PURCHASE_TRADES.map(t => <option key={t} value={t}>{t}</option>)}</select>)}
         {field("Room / Area", <input style={ppInput} value={d.room} onChange={e => set({ room: e.target.value })} placeholder="e.g. Kitchen" />)}
         {field("Status", <select style={ppInput} value={d.status} onChange={e => set(statusChangePatch(d, e.target.value))}>{PURCHASE_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}</select>)}
       </div>
@@ -3654,6 +3655,7 @@ function PurchaseForm({ initial, onSave, onCancel, propertyId, isMobile, draftKe
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
         {field("Placed in service", <input type="date" style={ppInput} value={d.placedInServiceDate || ""} onChange={e => set({ placedInServiceDate: e.target.value })} />)}
         {field("Asset class", <select style={ppInput} value={d.assetClass} onChange={e => set({ assetClass: e.target.value })}><option value="">— (unset)</option>{ASSET_CLASSES.map(a => <option key={a} value={a}>{assetClassLabel(a)}</option>)}</select>)}
+        {field("Sub-category", <><input list="pp-subcategory-options" style={ppInput} value={d.subCategory || ""} placeholder="e.g. Dinnerware" onChange={e => set({ subCategory: e.target.value })} /><datalist id="pp-subcategory-options">{[...new Set([...SHOPPING_CATEGORIES, "Lighting", "Closets & Shelving", "Plumbing Fixtures", "Window Treatments"])].sort().map(c => <option key={c} value={c} />)}</datalist></>)}
         {field("Section", <select style={ppInput} value={d.section} onChange={e => set({ section: e.target.value })}><option value="">— (blank)</option><option value="1245">§1245 (personal property)</option><option value="1250">§1250 (real property)</option></select>)}
       </div>
       <div style={{ marginBottom: 14 }}>
@@ -4600,7 +4602,44 @@ function ShoppingImportPreview({ preview, onApply, onCancel }) {
   );
 }
 
-function ShoppingView({ shopping, loaded, loadError, canEdit, purchases, onSaveItem, onRemoveItem, onSaveSettings, onMarkPurchased, propertyId }) {
+function ShoppingV2Preview({ preview, progress, backfill, onBackfillChange, onApply, onCancel }) {
+  const { fileName, plan } = preview;
+  const m = plan.summary;
+  const busy = !!progress;
+  const selected = selectV2Saves(plan, { backfill });
+  const nothing = selected.total === 0;
+  const statusText = Object.entries(m.statusCounts).map(([k, n]) => `${n} ${k}`).join(", ");
+  const li = { fontSize: 13, color: C.charcoal, margin: "0 0 6px" };
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Import agent results (v2)" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div style={{ background: C.white, borderRadius: 14, maxWidth: 640, width: "100%", maxHeight: "85vh", overflowY: "auto", padding: 22, fontFamily: font }}>
+        <h3 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 800, color: C.charcoal }}>Import agent results (v2)</h3>
+        <p style={{ margin: "0 0 12px", fontSize: 12, color: C.textMuted }}>{fileName} · nothing is saved until you press Apply. Nothing is ever deleted, existing purchases are never overwritten, and you can safely import the same file again.</p>
+        {nothing && <p style={{ fontSize: 14, color: C.textSecondary }}>No changes — everything in this file is already in the app.</p>}
+        {m.newItems > 0 && <p style={li}><strong>{m.newItems} new Shopping items</strong> ({statusText}). Approved lines are marked approved by JM.</p>}
+        {m.updatedItems > 0 && <p style={li}><strong>{m.updatedItems} existing items</strong> moved forward or given their chosen product.</p>}
+        {m.hiddenSeed > 0 && <p style={li}><strong>{m.hiddenSeed} starter-list items hidden</strong> because the master list replaces them (kept in the data; nothing is deleted).</p>}
+        {m.newPurchases > 0 && <p style={li}><strong>{m.newPurchases} new purchases</strong> across {m.orders} orders, {fmtUSD(m.newPurchaseTotal)} paid. Owner-paid, none reimbursable. Each gets a suggested asset class, sub-category and an in-service date of {V2_PLACED_IN_SERVICE}; the tax section and binder pocket stay blank.</p>}
+        {m.filledQty > 0 && <p style={li}><strong>{m.filledQty} blank quantities filled in</strong> from this file.</p>}
+        {m.backfilled > 0 && (
+          <label style={{ ...li, display: "flex", gap: 10, alignItems: "center", minHeight: 44, cursor: busy ? "default" : "pointer" }}>
+            <input type="checkbox" disabled={busy} checked={!!backfill} onChange={e => onBackfillChange(e.target.checked)} style={{ width: 20, height: 20, flexShrink: 0 }} />
+            <span><strong>Add a sub-category to {m.backfilled} existing purchase{m.backfilled > 1 ? "s" : ""}</strong> that have none (nothing else on them changes). Leave unticked to keep any you cleared on purpose.</span>
+          </label>
+        )}
+        {m.cancelledSkipped > 0 && <p style={li}>{m.cancelledSkipped} cancelled rows skipped.</p>}
+        {plan.warnings.map((w, i) => <p key={i} style={{ fontSize: 12, color: C.warnText, background: C.warnBg, borderRadius: 8, padding: "8px 10px", margin: "0 0 6px" }}>{w}</p>)}
+        {busy && <p role="status" style={{ fontSize: 13, color: C.mintDark, fontWeight: 600 }}>Saving {progress.done} of {progress.total}… keep this page open.</p>}
+        <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
+          <button disabled={busy} onClick={nothing ? onCancel : onApply} style={{ ...shBtnPrimary, opacity: busy ? 0.6 : 1 }}>{nothing ? "Close" : busy ? "Saving…" : `Apply (${selected.total} saves)`}</button>
+          {!nothing && <button disabled={busy} onClick={onCancel} style={shBtn}>Cancel</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShoppingView({ shopping, loaded, loadError, canEdit, purchases, onSaveItem, onRemoveItem, onSaveSettings, onMarkPurchased, onApplyV2, propertyId }) {
   const { settings } = shopping;
   const items = useMemo(() => shopping.items.filter(i => !i.dismissed), [shopping.items]);   // dismissed proposals stay saved (so a re-import can't bring them back) but hidden
   const [groupBy, setGroupBy] = useState("category");
@@ -4610,6 +4649,9 @@ function ShoppingView({ shopping, loaded, loadError, canEdit, purchases, onSaveI
   const [showAdd, setShowAdd] = useState(false);
   const [importPreview, setImportPreview] = useState(null);   // { fileName, touched, changes, skipped } | null
   const [importMsg, setImportMsg] = useState(null);           // { error } | { ok } | null
+  const [v2Progress, setV2Progress] = useState(null);         // { done, total } while a v2 sync is being saved
+  const [v2Backfill, setV2Backfill] = useState(false);        // preview checkbox: also add sub-categories to existing purchases
+  const v2Applying = useRef(false);                           // synchronous double-tap guard for Apply
   const fileRef = useRef(null);
   const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
   useEffect(() => {
@@ -4665,12 +4707,46 @@ function ShoppingView({ shopping, loaded, loadError, canEdit, purchases, onSaveI
     if (!file) return;
     let json;
     try { json = JSON.parse(await file.text()); } catch (err) { setImportMsg({ error: "That file isn't valid JSON." }); return; }
+    if (isResultsV2(json)) {
+      // v2 = a snapshot of the master list + what was bought. Plan against the SERVER's current items and purchases.
+      const v2 = validateResultsV2(json, propertyId);
+      if (!v2.ok) { setImportMsg({ error: v2.error }); return; }
+      let plan;
+      try { plan = await planV2(json); } catch (err) { setImportMsg({ error: REFRESH_FAILED }); return; }
+      setImportMsg(null);
+      setV2Backfill(plan.summary.backfillByDefault);
+      setImportPreview({ v2: true, fileName: file.name, results: json, plan });
+      return;
+    }
     const v = validateResults(json, propertyId);
     if (!v.ok) { setImportMsg({ error: v.error }); return; }
     let fresh;
     try { fresh = await loadFresh(); } catch (err) { setImportMsg({ error: REFRESH_FAILED }); return; }
     setImportMsg(null);
     setImportPreview({ fileName: file.name, results: json, ...mergeResults(fresh.items, json, fresh.settings) });
+  };
+  const planV2 = async (results) => {
+    const [fresh, pr] = await Promise.all([loadFresh(), fetch(apiUrl('/api/purchases', propertyId))]);
+    if (!pr.ok) throw new Error("bad status");
+    const rawPurchases = await pr.json();
+    return buildV2Plan({ results, items: fresh.items, purchases: Array.isArray(rawPurchases) ? rawPurchases : [], settings: fresh.settings });
+  };
+  const applyV2 = async () => {
+    if (v2Applying.current) return;   // a second tap while the first run is still planning/saving
+    v2Applying.current = true;
+    setV2Progress({ done: 0, total: 0 });
+    try {
+      let plan;
+      try { plan = await planV2(importPreview.results); } catch (err) { setImportMsg({ error: REFRESH_FAILED }); setImportPreview(null); return; }   // recomputed right before applying
+      const selected = selectV2Saves(plan, { backfill: v2Backfill });
+      setV2Progress({ done: 0, total: selected.total });
+      const r = await onApplyV2(selected, plan.summary, (done, total) => setV2Progress({ done, total }));
+      setImportPreview(null);
+      setImportMsg(r.ok ? { ok: r.message } : { error: r.message });
+    } finally {
+      setV2Progress(null);
+      v2Applying.current = false;
+    }
   };
   const applyImport = async () => {
     let fresh;
@@ -4712,7 +4788,9 @@ function ShoppingView({ shopping, loaded, loadError, canEdit, purchases, onSaveI
 
       {importMsg && importMsg.error && <p role="alert" style={{ color: C.ocean, fontSize: 14, fontWeight: 600 }}>{importMsg.error}</p>}
       {importMsg && importMsg.ok && <p style={{ color: C.mintDark, fontSize: 14, fontWeight: 600 }}>{importMsg.ok}</p>}
-      {importPreview && <ShoppingImportPreview preview={importPreview} onApply={applyImport} onCancel={() => setImportPreview(null)} />}
+      {importPreview && (importPreview.v2
+        ? <ShoppingV2Preview preview={importPreview} progress={v2Progress} backfill={v2Backfill} onBackfillChange={setV2Backfill} onApply={applyV2} onCancel={() => setImportPreview(null)} />
+        : <ShoppingImportPreview preview={importPreview} onApply={applyImport} onCancel={() => setImportPreview(null)} />)}
       {showSettings && <ShoppingSettingsPanel key={JSON.stringify(settings)} settings={settings} canEdit={canEdit} onSave={onSaveSettings} onClose={() => setShowSettings(false)} />}
       {showAdd && <ShoppingItemForm isMobile={isMobile} onCancel={() => setShowAdd(false)} onSave={(item) => { onSaveItem(item); setShowAdd(false); setExpandedId(item.id); }} />}
 
@@ -5445,14 +5523,16 @@ export default function App() {
   };
 
   // Purchases — per-record server mutations (HSET/HDEL), never a whole-array write.
-  const savePurchase = (purchase) => {
+  // `stored` (optional) is what goes to the server when it should differ from the in-memory record — the agent-v2 backfill
+  // writes the raw saved record plus one changed field, so in-memory defaults are never persisted as a side effect.
+  const savePurchase = (purchase, stored = purchase) => {
     setPurchases(prev => (prev.some(p => p.id === purchase.id)
       ? prev.map(p => (p.id === purchase.id ? purchase : p))
       : [...prev, purchase]));
     return fetch(apiUrl('/api/purchases', activeProperty), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(purchase),
+      body: JSON.stringify(stored),
     }).then(r => { if (!r.ok) { setSyncError('Failed to save purchase'); return false; } setSyncError(null); return true; })
       .catch(() => { setSyncError('Unable to reach server'); return false; });   // resolves true/false so callers (Receipt Inbox filing) can wait for the outcome
   };
@@ -5697,6 +5777,31 @@ export default function App() {
     return fetch(apiUrl('/api/shopping', prop), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ field, value: item }) })
       .then(r => { if (!r.ok) { setSyncError('Failed to save shopping list'); return false; } setSyncError(null); return true; })
       .catch(() => { setSyncError('Unable to reach server'); return false; });
+  };
+  // Agent results v2: save the plan — Shopping items first (awaited), then purchases. Each save is a targeted single-record
+  // write, run a few at a time. A purchase whose item failed to save is skipped. Everything is idempotent (deterministic ids,
+  // no overwrites), so after a partial failure the same file can simply be imported again to finish.
+  const applyAgentV2Plan = async (selected, summary, onProgress) => {
+    if (!(shoppingReady && shoppingServerLoaded.current)) return { ok: false, message: 'The Shopping list has not finished loading — wait a moment and try again.' };
+    if (!purchasesServerLoaded.current) return { ok: false, message: 'Purchases have not finished loading — wait a moment and try again.' };
+    const total = selected.total;
+    let done = 0, failed = 0;
+    const failedItems = new Set();
+    const run = async (jobs) => {
+      const queue = [...jobs];
+      const worker = async () => { while (queue.length) { await queue.shift()(); done += 1; if (onProgress) onProgress(done, total); } };
+      await Promise.all(Array.from({ length: Math.min(6, jobs.length) }, worker));
+    };
+    await run(selected.itemSaves.map(s => async () => { if (!(await saveShoppingItemNow(s.item))) { failed += 1; failedItems.add(s.item.id); } }));
+    await run(selected.purchaseSaves.map(s => async () => {
+      if (failedItems.has(s.purchase.shoppingItemId)) { failed += 1; return; }
+      // New purchases are complete records. A fill/backfill sends the raw saved record + only its changed fields.
+      if (!(await savePurchase(normalizePurchase(s.purchase), s.kind === 'new' ? undefined : s.purchase))) failed += 1;
+    }));
+    const m = summary;
+    if (failed) return { ok: false, message: `${failed} of ${total} saves did not go through. Import the same file again to finish — it only adds what is missing.` };
+    const filled = selected.purchaseSaves.filter(x => x.kind === 'backfill').length;
+    return { ok: true, message: `Imported: ${m.newItems} new items, ${m.newPurchases} new purchases (${fmtUSD(m.newPurchaseTotal)}), ${m.hiddenSeed} starter items hidden, ${filled} sub-categories added.` };
   };
   // Deleting a seed item writes a tombstone (so the seed can't resurrect it); a user-created item is just removed.
   const removeShoppingItem = (id) => {
@@ -6088,7 +6193,7 @@ export default function App() {
       {activeView === "podcast" && <PodcastView podcastData={PODCAST_DATABASE} />}
       {activeView === "tasks" && <TaskView tasks={tasks} setTasks={setTasks} focusItemId={focusItemSource === "task" ? focusItemId : null} />}
       {activeView === "design" && <DesignView finishes={finishes} setFinishes={setFinishes} targetBudget={targetBudget} setTargetBudget={setTargetBudget} roomData={roomData} setRoomData={setRoomData} focusItemId={focusItemSource === "design" ? focusItemId : null} deletedFinishIds={deletedFinishIds} setDeletedFinishIds={setDeletedFinishIds} onPromote={promoteFinishItem} promotedFinishIds={promotedFinishIds} onPromoteFurniture={promoteFurnitureItem} promotedFurnitureIds={promotedFurnitureIds} writeFinishItem={writeFinishItem} tombstoneFinishItem={tombstoneFinishItem} removeFinishItem={removeFinishItem} writeFurniture={writeFurniture} removeFurniture={removeFurniture} writeRoomMeta={writeRoomMeta} writeBudget={writeBudget} />}
-      {activeView === "shopping" && <ShoppingView shopping={shopping} loaded={shoppingLoaded} loadError={shoppingLoadError} canEdit={shoppingReady} purchases={purchases} onSaveItem={saveShoppingItem} onRemoveItem={removeShoppingItem} onSaveSettings={saveShoppingSettings} onMarkPurchased={promoteShoppingItem} propertyId={activeProperty} />}
+      {activeView === "shopping" && <ShoppingView shopping={shopping} loaded={shoppingLoaded} loadError={shoppingLoadError} canEdit={shoppingReady} purchases={purchases} onSaveItem={saveShoppingItem} onRemoveItem={removeShoppingItem} onSaveSettings={saveShoppingSettings} onMarkPurchased={promoteShoppingItem} onApplyV2={applyAgentV2Plan} propertyId={activeProperty} />}
       {activeView === "purchases" && <PurchasesView purchases={purchases} activeProperty={activeProperty} onSave={savePurchase} onDelete={deletePurchase} onReceiptsChange={changePurchaseReceipts} onAddLine={addLineToOrder} onAddToShopping={addPurchasesToShopping} shoppingItems={shoppingLoaded && !shoppingLoadError ? shopping.items : null} reimbursableVendors={shopping.settings.reimbursableVendors} inboxPanel={{ inbox, loaded: inboxLoaded, loadError: inboxLoadError, canUse: inboxReady, uploads: inboxUploads, onUpload: uploadToInbox, onChange: saveInboxRecord, onChangeNow: saveInboxRecordNow, onRemove: removeInboxRecord, onRetry: retryInboxRecord, onFile: fileInboxRecord, shoppingItems: shopping.items, propertyAddress: activePropertyAddress, onOpenPurchase: openPurchase, notice: inboxNotice, onDismissNotice: () => setInboxNotice(null) }} focusPurchaseId={focusPurchaseId} focusPurchaseMode={focusPurchaseMode} onFocusHandled={handlePurchaseFocusCleared} propertyInServiceDate={activeInServiceDate} onSetInServiceDate={setPropertyInServiceDate} />}
       {activeView === "house-info" && <HouseInfoView houseInfo={houseInfo} loaded={houseInfoLoaded} canAdd={houseInfoReady} loadError={houseInfoLoadError} onSave={saveHouseInfo} onDelete={deleteHouseInfo} />}
 

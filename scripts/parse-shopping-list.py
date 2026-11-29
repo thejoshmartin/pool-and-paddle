@@ -47,7 +47,8 @@ CATEGORIES = [
     "Small Appliances", "Cookware & Bakeware", "Dinnerware", "Flatware", "Glassware & Drinkware",
     "Serveware & Entertaining", "Kitchen Tools & Utensils", "Food Storage", "Bar & Coffee",
     "Outdoor / Pool Dining", "Linens & Towels", "Bath", "Cleaning & Laundry", "Supplies & Consumables",
-    "Game Room & Recreation", "Furniture", "Electronics & Tech", "Safety & First Aid", "Other",
+    "Game Room & Recreation", "Furniture", "Bedrooms & Furniture", "Pool Furniture", "Beach & Outdoor Gear",
+    "Electronics & Tech", "Safety & First Aid", "Other",
 ]
 ZONES = ["indoor", "outdoor", "both"]
 PRIORITIES = ["launch-critical", "launch", "nice-to-have"]

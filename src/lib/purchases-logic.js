@@ -55,6 +55,21 @@ export const ASSET_CLASS_BY_TRADE = {
 };
 export function suggestAssetClass(trade) { return ASSET_CLASS_BY_TRADE[trade] || ""; }
 
+// Sub-category = a finer breakdown INSIDE an asset class for the cost-seg study (e.g. Dinnerware, Lighting). It rolls up to
+// the asset class and never changes class totals. Free text; new purchases take their Shopping category.
+const TRADE_SUBCATEGORY = {
+  "Closets & Shelving": "Closets & Shelving", "Electrical": "Lighting", "Plumbing": "Plumbing Fixtures",
+  "Window Treatments": "Window Treatments",
+};
+// Default sub-category for a purchase: the linked Shopping item's category (unless it is the catch-all "Other"), else a
+// trade-based default. Returns "" when nothing sensible applies.
+export function defaultSubCategory(p, linkedCategory) {
+  if (linkedCategory && linkedCategory !== "Other") return linkedCategory;
+  const trade = String((p && p.trade) || "");
+  if (trade === "Furniture / FF&E") return /\b(bed|mattress)/i.test(String(p.description || "")) ? "Bedrooms & Furniture" : "Furniture";
+  return TRADE_SUBCATEGORY[trade] || trade;
+}
+
 // Build a per-property cost-seg CSV: every purchase with BOTH an asset class and a
 // placed-in-service date, grouped by asset class with subtotals, on NET cost (refunds
 // subtracted). Fully Returned lines are excluded and listed in a trailing block. Section
@@ -62,30 +77,39 @@ export function suggestAssetClass(trade) { return ASSET_CLASS_BY_TRADE[trade] ||
 // disclaimer and the contract-funded note.
 export function buildCostSegCsv(purchases) {
   const order = { "5-yr": 1, "7-yr": 2, "15-yr": 3, "27.5-yr": 4, "supplies": 5 };
+  const sub = (p) => String(p.subCategory || "").trim();
+  // Sub-categories alphabetical inside an asset class, rows with none last.
+  const subRank = (p) => (sub(p) === "" ? 1 : 0);
   const rows = purchases
     .filter(p => p.status !== "Returned" && p.assetClass && p.placedInServiceDate)
-    .sort((a, b) => (order[a.assetClass] || 9) - (order[b.assetClass] || 9) || (a.description || "").localeCompare(b.description || ""));
+    .sort((a, b) => (order[a.assetClass] || 9) - (order[b.assetClass] || 9)
+      || subRank(a) - subRank(b) || sub(a).localeCompare(sub(b))
+      || (a.description || "").localeCompare(b.description || ""));
   const returned = purchases.filter(p => p.status === "Returned");
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const header = ["Asset Class", "Description", "Vendor", "Invoice #", "Cost Basis (net of refunds)", "Placed In Service", "Section", "Room", "Trade", "Purchased By", "Owner/Contractor", "Funding Source"];
+  const header = ["Asset Class", "Sub-category", "Description", "Vendor", "Invoice #", "Cost Basis (net of refunds)", "Placed In Service", "Section", "Room", "Trade", "Purchased By", "Owner/Contractor", "Funding Source"];
   const lines = [];
   lines.push(esc("Cost Segregation Export — asset classes are SUGGESTIONS; confirm all with your CPA / cost-seg engineer. Not tax advice."));
   lines.push(esc("Contract-funded items are already inside the construction contract price; do not add them to basis a second time."));
   lines.push(header.map(esc).join(","));
-  let lastClass = null, subtotal = 0, grandTotal = 0;
-  const blanks = (label, amt) => [esc(label), "", "", "", esc(amt), "", "", "", "", "", "", ""].join(",");
-  const flushSubtotal = () => { if (lastClass != null) lines.push(blanks(lastClass + " subtotal", round2(subtotal))); };
+  // Sub-category subtotals are shown only for an asset class that actually uses sub-categories.
+  const classUsesSubs = new Set(rows.filter(p => sub(p) !== "").map(p => p.assetClass));
+  let lastClass = null, lastSub = null, classTotal = 0, subTotal = 0, grandTotal = 0;
+  const blanks = (label, amt) => [esc(label), "", "", "", "", esc(amt), "", "", "", "", "", "", ""].join(",");
+  const flushSub = () => { if (lastClass != null && classUsesSubs.has(lastClass)) lines.push(blanks(`${lastSub || "Uncategorized"} subtotal`, round2(subTotal))); };
+  const flushClass = () => { if (lastClass != null) { flushSub(); lines.push(blanks(lastClass + " subtotal", round2(classTotal))); } };
   for (const p of rows) {
-    if (p.assetClass !== lastClass) { flushSubtotal(); lastClass = p.assetClass; subtotal = 0; }
+    if (p.assetClass !== lastClass) { flushClass(); lastClass = p.assetClass; lastSub = sub(p); classTotal = 0; subTotal = 0; }
+    else if (sub(p) !== lastSub) { flushSub(); lastSub = sub(p); subTotal = 0; }
     const paid = netCost(p);
-    subtotal += paid; grandTotal += paid;
+    classTotal += paid; subTotal += paid; grandTotal += paid;
     lines.push([
-      esc(p.assetClass), esc(p.description), esc(p.vendor), esc(p.invoiceNo), esc(paid),
+      esc(p.assetClass), esc(sub(p)), esc(p.description), esc(p.vendor), esc(p.invoiceNo), esc(paid),
       esc(p.placedInServiceDate), esc(p.section), esc(p.room), esc(p.trade),
       esc(p.purchasedBy), esc(p.ownerPurchased ? "Owner" : "Contractor"), esc(fundingSource(p)),
     ].join(","));
   }
-  flushSubtotal();
+  flushClass();
   lines.push(blanks("GRAND TOTAL", round2(grandTotal)));
   if (returned.length > 0) {
     lines.push("");
@@ -112,7 +136,7 @@ export function purchaseDefaults() {
     vendor: "", invoiceNo: "", purchasedBy: "", ownerPurchased: true, paymentMethod: "",
     qty: null, unitPrice: null, tax: null, shipping: null, totalPaid: null,
     allowanceCategory: NOT_IN_ALLOWANCE, status: "Ordered", purchaseDate: "", receivedDate: "",
-    placedInServiceDate: "", assetClass: "", section: "",
+    placedInServiceDate: "", assetClass: "", subCategory: "", section: "",
     warranty: false, warrantyTerm: "", registered: false, binderPocket: "",
     receipts: [], notes: "", userCreated: true,
     // Returns (refundAutoFilled: true while refundAmount was filled in automatically by choosing Returned)
