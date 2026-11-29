@@ -137,48 +137,6 @@
   },
   {
     "id": 8,
-    "ep": 10,
-    "title": "Simple But Genius Hacks for a Better Airbnb Setup",
-    "category": "Guest Experience",
-    "priority": "high",
-    "tags": [
-      "guest experience",
-      "property setup",
-      "sleep quality",
-      "mattress protection",
-      "amenities",
-      "reviews",
-      "friction reduction"
-    ],
-    "summary": "Small, inexpensive setup details can dramatically improve guest experience and reviews without requiring renovation. Key hacks include zip encasement mattress protectors to extend product life and protect against damage, and sleep-enhancing amenities like blackout curtains and sound machines in every bedroom. These friction-reducing touches help guests feel cared for throughout their stay.",
-    "keyInsight": "The difference between a good and great Airbnb is usually small setup details guests notice throughout their stay, not massive upgrades.",
-    "isGimmick": false,
-    "processedDate": "2026-10-01",
-    "source": "https://thanksforvisiting.com/podcasts/10/"
-  },
-  {
-    "id": 8,
-    "ep": 11,
-    "title": "11 Airbnb Expenses Hosts Never See Coming",
-    "category": "Getting Started",
-    "priority": "critical",
-    "tags": [
-      "budgeting",
-      "expenses",
-      "insurance",
-      "permits",
-      "platform fees",
-      "profit margins",
-      "financial planning"
-    ],
-    "summary": "Most hosts budget for obvious costs like mortgage and furnishings but miss critical operating expenses that can add thousands annually. Hidden costs include STR-specific insurance, licensing and permits, platform fees, and ongoing operational expenses that should be forecasted from day one. Understanding these 11 commonly overlooked expenses is essential for accurate profit and loss projections.",
-    "keyInsight": "Standard homeowner's insurance doesn't cover STR activity, and AirCover is not insurance—hosts need STR-specific policies and must account for platform fees based on net income, not gross revenue.",
-    "isGimmick": false,
-    "processedDate": "2026-09-01",
-    "source": "https://thanksforvisiting.com/podcasts/11/"
-  },
-  {
-    "id": 8,
     "ep": 20,
     "title": "What it Takes to be a Superhosting Power Couple with Tia Brown and Kyle Brown",
     "category": "Operations",
@@ -7982,6 +7940,28 @@
     "source": "https://thanksforvisiting.com/podcasts/406/"
   },
   {
+    "id": 393,
+    "ep": 407,
+    "title": "6 Simple Strategies To Maximize Your Airbnb Revenue This Season",
+    "category": "Pricing & Revenue",
+    "priority": "high",
+    "tags": [
+      "revenue optimization",
+      "seasonal strategy",
+      "pricing",
+      "long weekends",
+      "holidays",
+      "promotions",
+      "black friday",
+      "gap nights"
+    ],
+    "summary": "Six actionable strategies for optimizing STR revenue during fall and holiday seasons. Covers using Airbnb rule sets for long weekend incentives, preparing holiday-specific marketing and kitchen equipment highlights, leveraging local events for dynamic pricing, organizing bookkeeping during slow seasons, running Black Friday and gap night promotions, and coordinating with your team for holiday coverage.",
+    "keyInsight": "Strategic use of rule sets, seasonal marketing, and targeted promotions during holidays and long weekends can significantly increase revenue without additional property investment.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/407/"
+  },
+  {
     "id": 391,
     "ep": 408,
     "title": "Should I Refresh My Bedding & Photos Seasonally?",
@@ -8704,6 +8684,28 @@
     "source": "https://thanksforvisiting.com/podcasts/442/"
   },
   {
+    "id": 429,
+    "ep": 443,
+    "title": "6 Tips to Use ChatGPT in Your Airbnb Business",
+    "category": "Technology",
+    "priority": "medium",
+    "tags": [
+      "chatgpt",
+      "ai tools",
+      "listing optimization",
+      "guest messaging",
+      "automation",
+      "efficiency",
+      "copywriting",
+      "technology"
+    ],
+    "summary": "Practical applications of ChatGPT for STR hosts to save time and improve efficiency. Includes optimizing listing titles and descriptions, improving guest communication tone and voice, and leveraging AI for operational tasks to work smarter rather than harder.",
+    "keyInsight": "ChatGPT can dramatically reduce time spent on repetitive tasks like crafting listings and guest messages while maintaining professional, warm communication that drives bookings.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/443/"
+  },
+  {
     "id": 426,
     "ep": 444,
     "title": "What's the Best Day of the Week for Airbnb Bookings?",
@@ -8807,6 +8809,28 @@
     "source": "https://thanksforvisiting.com/podcasts/448/"
   },
   {
+    "id": 435,
+    "ep": 449,
+    "title": "5 Mistakes Airbnb Hosts Are Making (And How to Fix Them)",
+    "category": "Operations",
+    "priority": "critical",
+    "tags": [
+      "common mistakes",
+      "guest experience",
+      "photos",
+      "algorithm",
+      "hacks",
+      "listings",
+      "optimization",
+      "hospitality"
+    ],
+    "summary": "Identifies five critical mistakes hosts make that cost bookings and revenue, including chasing algorithm hacks instead of focusing on guest needs and using poor-quality photos. Emphasizes that great photos, clear communication, competitive pricing, and excellent guest experience matter more than tricks or gimmicks.",
+    "keyInsight": "Stop chasing hacks and algorithm tricks—guests book based on how your property looks, how it's priced, and how well it meets their needs, not wishlist counts or emojis in titles.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/449/"
+  },
+  {
     "id": 431,
     "ep": 450,
     "title": "Is My PMS Blocking Me From Airbnb Features?",
@@ -8865,6 +8889,28 @@
     "keyInsight": "Airbnb's Resolution Center is the easiest way to collect upsell payments for Airbnb guests—it's frictionless, familiar, and currently has no additional processing fees.",
     "isGimmick": false,
     "source": "https://thanksforvisiting.com/podcasts/452/"
+  },
+  {
+    "id": 439,
+    "ep": 453,
+    "title": "5 Tax Mistakes Short-Term Rental Hosts Should Avoid",
+    "category": "Legal & Compliance",
+    "priority": "critical",
+    "tags": [
+      "taxes",
+      "material participation",
+      "cpa",
+      "tax strategy",
+      "depreciation",
+      "tracking",
+      "compliance",
+      "deductions"
+    ],
+    "summary": "Critical tax guidance for STR hosts with CPA Amanda Han, covering proper income classification, material participation tracking, and leveraging STR-specific tax benefits. Explains how properties with average stays of 7 days or less can be treated as active businesses, potentially offsetting W-2 income with depreciation and expenses.",
+    "keyInsight": "Tracking material participation (500+ hours or 100+ hours if more than anyone else) is essential to unlock the ability to offset W-2 income with STR losses and depreciation.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/453/"
   },
   {
     "id": 434,
@@ -9788,6 +9834,28 @@
     "source": "https://thanksforvisiting.com/podcasts/498/"
   },
   {
+    "id": 485,
+    "ep": 499,
+    "title": "5 End-of-Year Steps to Boost Your Short-Term Rental Success in 2026",
+    "category": "Operations",
+    "priority": "medium",
+    "tags": [
+      "planning",
+      "year-end review",
+      "revenue analysis",
+      "tech audit",
+      "property maintenance",
+      "tax prep",
+      "strategy",
+      "organization"
+    ],
+    "summary": "Five practical end-of-year steps for hosts to close out strong and prepare for the next year. Includes reviewing revenue metrics (ADR, occupancy, RevPAN), meeting with tax professionals, auditing technology stack, scheduling property deep cleans and upgrades, and planning a flexible roadmap for the year ahead.",
+    "keyInsight": "Proactive end-of-year planning across revenue, finances, technology, and property care positions hosts for immediate success rather than January scrambling.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/499/"
+  },
+  {
     "id": 479,
     "ep": 500,
     "title": "What Every Host Needs to Know After 500 Episodes",
@@ -10218,6 +10286,26 @@
     "keyInsight": "When you confuse, you lose—pick one primary guest avatar based on your goals (profitability or lifestyle alignment) and design everything around them.",
     "isGimmick": false,
     "source": "https://thanksforvisiting.com/podcasts/520/"
+  },
+  {
+    "id": 517,
+    "ep": 521,
+    "title": "2026 STR Predictions: What Hosts Need to Know Before the New Year",
+    "category": "Industry Trends",
+    "priority": "high",
+    "tags": [
+      "industry trends",
+      "2026 predictions",
+      "regulations",
+      "compliance",
+      "market maturation",
+      "guest expectations",
+      "competitive landscape"
+    ],
+    "summary": "The STR market is stabilizing after post-pandemic growth with occupancy expected to remain steady but competitive in 2026. Regulations are tightening with expanded permitting requirements, guests increasingly compare STRs to hotels with higher standards, and drive-to markets with 3-4 night stays continue dominating travel patterns. Trust and quality now drive booking decisions more than platform loyalty as the industry matures.",
+    "keyInsight": "Success in 2026 requires treating hosting as a professional business with regulatory compliance, hotel-level standards, and quality-driven differentiation as the market rewards strategy over luck.",
+    "isGimmick": false,
+    "source": "https://thanksforvisiting.com/podcasts/521/"
   },
   {
     "id": 500,
@@ -10929,6 +11017,28 @@
     "source": "https://thanksforvisiting.com/podcasts/555/"
   },
   {
+    "id": 542,
+    "ep": 556,
+    "title": "4 Hotel Upsells Airbnb Hosts Are Giving Away for Free",
+    "category": "Pricing & Revenue",
+    "priority": "high",
+    "tags": [
+      "upsells",
+      "revenue",
+      "early check-in",
+      "late checkout",
+      "pool heating",
+      "premium services",
+      "pricing strategy",
+      "monetization"
+    ],
+    "summary": "Identifies four premium services hotels charge for that Airbnb hosts commonly provide free: early check-in, late checkout, pool heating, and other guest conveniences. Explains how to position these as revenue opportunities without compromising hospitality, since guests already expect to pay for them in hotels.",
+    "keyInsight": "Charging for premium services like early check-in and pool heating is standard hospitality practice that guests already understand—it's a revenue opportunity hiding in plain sight.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/556/"
+  },
+  {
     "id": 534,
     "ep": 557,
     "title": "How to Beat the Airbnb Algorithm Without Guessing",
@@ -11101,6 +11211,28 @@
     "source": "https://thanksforvisiting.com/podcasts/564/"
   },
   {
+    "id": 551,
+    "ep": 565,
+    "title": "11 Airbnb Expenses Hosts Never See Coming",
+    "category": "Pricing & Revenue",
+    "priority": "critical",
+    "tags": [
+      "hidden costs",
+      "budgeting",
+      "insurance",
+      "permits",
+      "platform fees",
+      "expenses",
+      "profit planning",
+      "financial forecasting"
+    ],
+    "summary": "Comprehensive breakdown of overlooked STR expenses that hurt profitability, including STR-specific insurance, licensing and permits, platform fees, and other operational costs. Emphasizes these are normal business expenses that should be forecasted from day one, not surprises that appear after launch.",
+    "keyInsight": "Hidden expenses like STR insurance, permits, platform fees, and ongoing compliance costs are normal operating expenses that must be in your P&L from day one to protect profit margins.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/565/"
+  },
+  {
     "id": 543,
     "ep": 566,
     "title": "How To Find Airbnb Properties No One Else Knows About",
@@ -11141,6 +11273,28 @@
     "isGimmick": false,
     "processedDate": "2026-10-01",
     "source": "https://thanksforvisiting.com/podcasts/567/"
+  },
+  {
+    "id": 554,
+    "ep": 568,
+    "title": "10 Simple But Genius Hacks for a Better Airbnb Setup",
+    "category": "Furnishing & Design",
+    "priority": "high",
+    "tags": [
+      "setup tips",
+      "guest experience",
+      "mattress protectors",
+      "sleep quality",
+      "small upgrades",
+      "amenities",
+      "property protection",
+      "details"
+    ],
+    "summary": "Ten inexpensive, practical setup improvements that enhance guest experience and property protection, including zip mattress encasements, blackout curtains, sound machines, and backup plans for common issues. Focuses on small details that reduce friction and improve reviews without major renovations.",
+    "keyInsight": "Small, thoughtful setup details like proper mattress protection and sleep-enhancing amenities create measurably better guest experiences without expensive renovations.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/568/"
   },
   {
     "id": 546,
@@ -11248,6 +11402,28 @@
     "source": "https://thanksforvisiting.com/podcasts/573/"
   },
   {
+    "id": 560,
+    "ep": 574,
+    "title": "6 Ways to Never Get Guest Complaints and Earn 5 Stars",
+    "category": "Guest Experience",
+    "priority": "critical",
+    "tags": [
+      "five-star reviews",
+      "guest complaints",
+      "prevention",
+      "check-in",
+      "communication",
+      "hospitality",
+      "guest satisfaction",
+      "reviews"
+    ],
+    "summary": "Six preventative strategies to eliminate common guest frustrations before they become complaints, including crystal-clear check-in instructions, proactive communication, and thinking through the stay from the guest's perspective. Emphasizes that five-star reviews come from preventing friction, not defending against complaints.",
+    "keyInsight": "Five-star reviews come from preventing small moments of friction—like confusing check-in or missing supplies—before guests ever experience them, not from defending yourself after the fact.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/574/"
+  },
+  {
     "id": 551,
     "ep": 575,
     "title": "Superhost Is Dead, Do This Instead",
@@ -11288,6 +11464,28 @@
     "isGimmick": false,
     "processedDate": "2026-11-29",
     "source": "https://thanksforvisiting.com/podcasts/576/"
+  },
+  {
+    "id": 563,
+    "ep": 577,
+    "title": "5 Things I'd Never Put in My Airbnb: Even If We Lose Money",
+    "category": "Furnishing & Design",
+    "priority": "high",
+    "tags": [
+      "overcrowding",
+      "beds",
+      "amenities",
+      "liability",
+      "hot tubs",
+      "game rooms",
+      "strategic decisions",
+      "property setup"
+    ],
+    "summary": "Five seemingly profitable additions hosts should avoid because they create operational problems, liability, or marketing challenges. Covers overcrowding properties with extra beds, understanding that some upgrades increase costs more than revenue, and recognizing that not every amenity is worth the complexity it creates.",
+    "keyInsight": "Adding more beds to increase guest capacity often creates more problems than profit due to higher cleaning costs, additional wear, and difficult competitive positioning against properly sized properties.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/577/"
   },
   {
     "id": 553,
@@ -11332,25 +11530,5 @@
     "isGimmick": false,
     "processedDate": "2026-11-29",
     "source": "https://thanksforvisiting.com/podcasts/579/"
-  },
-  {
-    "id": 517,
-    "ep": 2026,
-    "title": "2026 STR Predictions: What Hosts Need to Know Before the New Year",
-    "category": "Industry Trends",
-    "priority": "high",
-    "tags": [
-      "industry trends",
-      "2026 predictions",
-      "regulations",
-      "compliance",
-      "market maturation",
-      "guest expectations",
-      "competitive landscape"
-    ],
-    "summary": "The STR market is stabilizing after post-pandemic growth with occupancy expected to remain steady but competitive in 2026. Regulations are tightening with expanded permitting requirements, guests increasingly compare STRs to hotels with higher standards, and drive-to markets with 3-4 night stays continue dominating travel patterns. Trust and quality now drive booking decisions more than platform loyalty as the industry matures.",
-    "keyInsight": "Success in 2026 requires treating hosting as a professional business with regulatory compliance, hotel-level standards, and quality-driven differentiation as the market rewards strategy over luck.",
-    "isGimmick": false,
-    "source": "https://thanksforvisiting.com/podcasts/2026/"
   }
 ]
