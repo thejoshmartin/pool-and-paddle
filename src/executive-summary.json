@@ -1,12 +1,12 @@
 {
-  "generatedDate": "2026-11-01",
-  "totalEpisodes": 552,
-  "nonGimmickCount": 549,
+  "generatedDate": "2026-11-29",
+  "totalEpisodes": 555,
+  "nonGimmickCount": 552,
   "categories": [
     {
       "name": "Operations",
-      "count": 149,
-      "criticalHighCount": 80,
+      "count": 150,
+      "criticalHighCount": 81,
       "topEpisodes": [
         {
           "ep": 567,
@@ -179,9 +179,15 @@
     },
     {
       "name": "Marketing",
-      "count": 57,
-      "criticalHighCount": 38,
+      "count": 58,
+      "criticalHighCount": 39,
       "topEpisodes": [
+        {
+          "ep": 578,
+          "title": "Unfortunately, Getting Bookings on Airbnb Changed Forever",
+          "keyInsight": "Getting Airbnb bookings now requires treating your property as an active hospitality business with continuous reinvestment and optimization rather than a passive rental that can remain unchanged.",
+          "priority": "critical"
+        },
         {
           "ep": 571,
           "title": "How to Become a Booked-Out Airbnb in 4 Simple Steps",
@@ -293,9 +299,15 @@
     },
     {
       "name": "Legal & Compliance",
-      "count": 49,
-      "criticalHighCount": 43,
+      "count": 50,
+      "criticalHighCount": 44,
       "topEpisodes": [
+        {
+          "ep": 576,
+          "title": "Airbnb's November 20 Policy Changes: House Rules, Rental Agreements and What to Do Now",
+          "keyInsight": "Airbnb has fundamentally restricted hosts' ability to set custom house rules and collect guest information, requiring immediate updates to listings and operational processes for all reservations booked after November 20, 2026.",
+          "priority": "critical"
+        },
         {
           "ep": 2,
           "title": "The Ins and Outs of Market Research When Starting an Airbnb",
@@ -497,6 +509,20 @@
     }
   ],
   "topInsights": [
+    {
+      "ep": "578",
+      "title": "Unfortunately, Getting Bookings on Airbnb Changed Forever",
+      "keyInsight": "Getting Airbnb bookings now requires treating your property as an active hospitality business with continuous reinvestment and optimization rather than a passive rental that can remain unchanged.",
+      "category": "Marketing",
+      "priority": "critical"
+    },
+    {
+      "ep": "576",
+      "title": "Airbnb's November 20 Policy Changes: House Rules, Rental Agreements and What to Do Now",
+      "keyInsight": "Airbnb has fundamentally restricted hosts' ability to set custom house rules and collect guest information, requiring immediate updates to listings and operational processes for all reservations booked after November 20, 2026.",
+      "category": "Legal & Compliance",
+      "priority": "critical"
+    },
     {
       "ep": "573",
       "title": "Is The Airbnb Market Collapsing In 2026?",
@@ -715,7 +741,7 @@
     },
     {
       "tag": "pricing strategy",
-      "count": 42
+      "count": 43
     },
     {
       "tag": "guest experience",
@@ -766,16 +792,16 @@
       "count": 21
     },
     {
+      "tag": "guest communication",
+      "count": 20
+    },
+    {
       "tag": "liability",
       "count": 20
     },
     {
-      "tag": "guest communication",
-      "count": 19
-    },
-    {
       "tag": "compliance",
-      "count": 18
+      "count": 19
     },
     {
       "tag": "direct booking",
@@ -802,6 +828,10 @@
       "count": 17
     },
     {
+      "tag": "listing optimization",
+      "count": 16
+    },
+    {
       "tag": "maintenance",
       "count": 16
     },
@@ -818,10 +848,6 @@
       "count": 15
     },
     {
-      "tag": "listing optimization",
-      "count": 15
-    },
-    {
       "tag": "branding",
       "count": 14
     },
@@ -830,5 +856,5 @@
       "count": 14
     }
   ],
-  "lastIndexedEpisode": 575
+  "lastIndexedEpisode": 579
 }

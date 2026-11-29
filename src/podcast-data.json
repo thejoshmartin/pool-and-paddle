@@ -11269,6 +11269,71 @@
     "source": "https://thanksforvisiting.com/podcasts/575/"
   },
   {
+    "id": 552,
+    "ep": 576,
+    "title": "Airbnb's November 20 Policy Changes: House Rules, Rental Agreements and What to Do Now",
+    "category": "Legal & Compliance",
+    "priority": "critical",
+    "tags": [
+      "airbnb policy",
+      "house rules",
+      "rental agreements",
+      "platform changes",
+      "checkout chores",
+      "compliance",
+      "guest information"
+    ],
+    "summary": "Airbnb implemented two major policy changes effective November 20, 2026: standardized house rules limited to seven categories with checkout chores restrictions, and limits on rental agreements and guest information collection. Hosts can no longer require tasks like stripping beds, doing laundry, or washing dishes, and any rules beyond the seven standard categories become requests subject to Airbnb approval. All rules must be listed before booking and cannot be added later through messages or in-property signage.",
+    "keyInsight": "Airbnb has fundamentally restricted hosts' ability to set custom house rules and collect guest information, requiring immediate updates to listings and operational processes for all reservations booked after November 20, 2026.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/576/"
+  },
+  {
+    "id": 553,
+    "ep": 578,
+    "title": "Unfortunately, Getting Bookings on Airbnb Changed Forever",
+    "category": "Marketing",
+    "priority": "critical",
+    "tags": [
+      "bookings",
+      "competition",
+      "listing optimization",
+      "photos",
+      "pricing strategy",
+      "market changes",
+      "property upgrades",
+      "conversion"
+    ],
+    "summary": "The Airbnb market has shifted from passive listings generating bookings to requiring active hospitality business management with regular attention and strategic improvements. Hosts must reinvest continuously in their properties, starting with updating hero images and photos based on what ideal guests want rather than personal preferences, plus implementing small upgrades to stay competitive. Success now requires treating hosting as an active business rather than a set-it-and-forget-it investment.",
+    "keyInsight": "Getting Airbnb bookings now requires treating your property as an active hospitality business with continuous reinvestment and optimization rather than a passive rental that can remain unchanged.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/578/"
+  },
+  {
+    "id": 554,
+    "ep": 579,
+    "title": "What Actually Happens After Someone Books Your Airbnb",
+    "category": "Operations",
+    "priority": "high",
+    "tags": [
+      "booking process",
+      "operations checklist",
+      "guest communication",
+      "check-in",
+      "five-star experience",
+      "team management",
+      "systems",
+      "automation"
+    ],
+    "summary": "A seamless guest experience requires a systematic operational process from booking confirmation through departure cleaning, starting with immediate booking confirmation and setting expectations to address guest excitement mixed with nervousness. The process includes automated calendar updates for the team, strategic communication timing (like check-in instructions three days before arrival), and a repeatable checklist that ensures consistency across all reservations. This behind-the-scenes workflow is what enables hosts to deliver reliable five-star stays at scale.",
+    "keyInsight": "Five-star Airbnb experiences are built on repeatable operational systems that coordinate team actions and guest communications at specific touchpoints throughout the booking journey, not on improvisation or last-minute effort.",
+    "isGimmick": false,
+    "processedDate": "2026-11-29",
+    "source": "https://thanksforvisiting.com/podcasts/579/"
+  },
+  {
     "id": 517,
     "ep": 2026,
     "title": "2026 STR Predictions: What Hosts Need to Know Before the New Year",
