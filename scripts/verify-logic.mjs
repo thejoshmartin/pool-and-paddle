@@ -654,8 +654,8 @@ console.log('Phase 1 — cost-seg CSV (net cost, returned block, funding source)
 {
   const base = { placedInServiceDate: '2026-01-01', ownerPurchased: true, vendor: 'V', invoiceNo: '', trade: '', room: '', section: '', purchasedBy: '' };
   const net = buildCostSegCsv([{ ...base, assetClass: '5-yr', totalPaid: 120, refundAmount: 100, description: 'Rug' }]);
-  assert.match(net.csv, /"5-yr subtotal",,,,"20"/);
-  assert.match(net.csv, /"GRAND TOTAL",,,,"20"/);
+  assert.match(net.csv, /"5-yr subtotal",,,,,"20"/);
+  assert.match(net.csv, /"GRAND TOTAL",,,,,"20"/);
   ok('CSV uses net cost ($120 paid, $100 refunded → 20) in rows, subtotal and grand total');
 
   const withReturn = buildCostSegCsv([
@@ -663,7 +663,7 @@ console.log('Phase 1 — cost-seg CSV (net cost, returned block, funding source)
     { ...base, assetClass: '5-yr', totalPaid: 80, refundAmount: 80, description: 'Bad lamp', status: 'Returned', invoiceNo: 'INV9' },
   ]);
   assert.equal(withReturn.count, 1);
-  assert.match(withReturn.csv, /"GRAND TOTAL",,,,"100"/);
+  assert.match(withReturn.csv, /"GRAND TOTAL",,,,,"100"/);
   const iBlock = withReturn.csv.indexOf('Returned (excluded)');
   assert.ok(iBlock > -1 && withReturn.csv.indexOf('Bad lamp') > iBlock);
   assert.ok(withReturn.csv.indexOf('GRAND TOTAL') < iBlock);
@@ -680,7 +680,7 @@ console.log('Phase 1 — cost-seg CSV (net cost, returned block, funding source)
   ok('supplies group sorts after 27.5-yr');
   const partial = buildCostSegCsv([{ ...base, assetClass: '5-yr', totalPaid: 200, refundAmount: 50, status: 'Return started', description: 'Chair' }]);
   assert.equal(partial.count, 1);
-  assert.match(partial.csv, /"5-yr subtotal",,,,"150"/);
+  assert.match(partial.csv, /"5-yr subtotal",,,,,"150"/);
   ok('Return started with a partial refund stays in its group at net');
 
   const funded = buildCostSegCsv([{ ...base, assetClass: '5-yr', totalPaid: 300, reimbursable: true, description: 'Pendant' }]).csv;
@@ -805,7 +805,7 @@ console.log('Repairs — Sparrow-paid scope defaults, legacy Minoan, fixture cov
   const { csv: csvA, count: countA } = buildCostSegCsv(fixA);
   assert.equal(countA, 6);
   assert.equal(csvA.split('Contract (reimbursed by Sparrow)').length - 1, 6);
-  assert.match(csvA, /"GRAND TOTAL",,,,"7096.8"/);
+  assert.match(csvA, /"GRAND TOTAL",,,,,"7096.8"/);
   ok('cost-seg CSV on fixture A: every one of the 6 Minoan lines carries Funding Source "Contract (reimbursed by Sparrow)" and the total is $7,096.80');
 
   const fixC = [525, 3525, 1300, 1350, 465, 280, 280, 280, 250, 1000]
@@ -828,7 +828,7 @@ console.log('Phase 2 — shopping model, quantity rules, sanitizers, seed merge:
   assert.deepEqual(D.reimbursableVendors, ['Minoan']);
   ok('default settings match spec §2.2 (24 guests, 6.5% tax, Minoan 3.2% fee, reimbursable Minoan)');
 
-  assert.equal(SH.SHOPPING_CATEGORIES.length, 19);
+  assert.equal(SH.SHOPPING_CATEGORIES.length, 22);
   assert.equal(SH.CATEGORY_TO_TRADE['Dinnerware'], 'Kitchen & Dining');
   assert.equal(SH.CATEGORY_TO_TRADE['Bath'], 'Linens & Soft Goods');
   assert.equal(SH.CATEGORY_TO_TRADE['Furniture'], 'Furniture / FF&E');

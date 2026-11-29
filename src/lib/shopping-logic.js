@@ -8,7 +8,7 @@
  */
 
 import {
-  netCost, emptyPurchase, defaultAllowanceFor, reimbursementDefaultsFor, suggestAssetClass, NOT_IN_ALLOWANCE,
+  netCost, emptyPurchase, defaultAllowanceFor, reimbursementDefaultsFor, suggestAssetClass, defaultSubCategory, NOT_IN_ALLOWANCE,
 } from "./purchases-logic.js";
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -17,7 +17,8 @@ export const SHOPPING_CATEGORIES = [
   "Small Appliances", "Cookware & Bakeware", "Dinnerware", "Flatware", "Glassware & Drinkware",
   "Serveware & Entertaining", "Kitchen Tools & Utensils", "Food Storage", "Bar & Coffee",
   "Outdoor / Pool Dining", "Linens & Towels", "Bath", "Cleaning & Laundry", "Supplies & Consumables",
-  "Game Room & Recreation", "Furniture", "Electronics & Tech", "Safety & First Aid", "Other",
+  "Game Room & Recreation", "Furniture", "Bedrooms & Furniture", "Pool Furniture", "Beach & Outdoor Gear",
+  "Electronics & Tech", "Safety & First Aid", "Other",
 ];
 
 const byName = (a, b) => String(a ?? "").localeCompare(String(b ?? ""), undefined, { sensitivity: "base" });
@@ -36,6 +37,7 @@ export const CATEGORY_TO_TRADE = {
   "Linens & Towels": "Linens & Soft Goods", "Bath": "Linens & Soft Goods",
   "Cleaning & Laundry": "Supplies & Consumables", "Supplies & Consumables": "Supplies & Consumables",
   "Game Room & Recreation": "Furniture / FF&E", "Furniture": "Furniture / FF&E",
+  "Bedrooms & Furniture": "Furniture / FF&E", "Pool Furniture": "Furniture / FF&E", "Beach & Outdoor Gear": "Furniture / FF&E",
   "Electronics & Tech": "Electronics / AV",
   "Safety & First Aid": "Other", "Other": "Other",
 };
@@ -595,6 +597,7 @@ export function buildPurchaseFromShopping(item, candidate, settings) {
     returnByDate: candidate.returnByDate || amazonReturnBy || "",
     returnPolicyNote: days ? `${days}-day returns` : "",
     assetClass: suggestAssetClass(trade),
+    subCategory: defaultSubCategory({ trade, description: item.name }, item.category),
     notes,
   };
 }

@@ -9,7 +9,7 @@
  */
 import {
   PURCHASE_TRADES, DOC_TYPES, NOT_IN_ALLOWANCE, CONTRACTOR_PURCHASER, emptyPurchase, defaultAllowanceFor,
-  reimbursementDefaultsFor, suggestAssetClass, newOrderGroupId,
+  reimbursementDefaultsFor, suggestAssetClass, defaultSubCategory, newOrderGroupId,
 } from "./purchases-logic.js";
 import { SHOPPING_CATEGORIES, CATEGORY_TO_TRADE, planShoppingItems } from "./shopping-logic.js";
 
@@ -542,6 +542,7 @@ export function buildPurchasesFromInbox({ record, order = {}, shoppingItems = []
       allowanceCategory: defaultAllowanceFor(trade, purchasedBy) || NOT_IN_ALLOWANCE,
       ...reimbursementDefaultsFor(ex.vendor, purchasedBy, settings.reimbursableVendors),
       assetClass: suggestAssetClass(trade), placedInServiceDate: propertyInServiceDate || "",
+      subCategory: defaultSubCategory({ trade, description: line.description }, line.suggestedCategory),
       docType: ex.docType, paymentConfirmed: ex.docType !== "statement" && ex.docType !== "quote", lienWaiverReceived: false,
       purchaseDate: isoDate(ex.paidDate) || isoDate(ex.orderDate),
       orderGroupId, lineNo: orderGroupId ? n + 1 : null,
