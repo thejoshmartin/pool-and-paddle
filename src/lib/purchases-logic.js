@@ -47,13 +47,29 @@ export const ASSET_CLASS_BY_TRADE = {
   "Appliances": "5-yr", "Furniture / FF&E": "5-yr", "Decor & Styling": "5-yr",
   "Linens & Soft Goods": "5-yr", "Electronics / AV": "5-yr",
   "Small Appliances": "5-yr", "Kitchen & Dining": "5-yr", "Window Treatments": "5-yr",
-  "Supplies & Consumables": "supplies", "Closets & Shelving": "27.5-yr",
+  "Supplies & Consumables": "supplies", "Closets & Shelving": "5-yr",   // built-in closets added after construction
   "Decking": "15-yr", "Outdoor & Landscape": "15-yr", "Pool & Spa": "15-yr",
   "Flooring": "27.5-yr", "Shower/Bath Tile": "27.5-yr", "Kitchens": "27.5-yr",
   "Countertops": "27.5-yr", "Paint": "27.5-yr", "Electrical": "27.5-yr",
   "Plumbing": "27.5-yr", "Drywall": "27.5-yr",
 };
 export function suggestAssetClass(trade) { return ASSET_CLASS_BY_TRADE[trade] || ""; }
+
+// One-time corrections to a trade's suggested class. Saved purchases keep the class they were filed with, so when a
+// suggestion changes the records already on file still carry the old one. A rule only matches a record still on the OLD
+// default (`from`), so a class someone chose on purpose is never touched, and once applied the rule matches nothing.
+export const ASSET_CLASS_RECLASSIFICATIONS = [
+  { trade: "Closets & Shelving", from: "27.5-yr", to: "5-yr", label: "Built-in closets added after construction are 5-yr" },
+];
+export function reclassifyPlan(purchases, rules = ASSET_CLASS_RECLASSIFICATIONS) {
+  const out = [];
+  for (const p of purchases || []) {
+    if (!p) continue;
+    const rule = rules.find(r => p.trade === r.trade && p.assetClass === r.from);
+    if (rule) out.push({ purchase: { ...p, assetClass: rule.to }, rule });
+  }
+  return out;
+}
 
 // Sub-category = a finer breakdown INSIDE an asset class for the cost-seg study (e.g. Dinnerware, Lighting). It rolls up to
 // the asset class and never changes class totals. Free text; new purchases take their Shopping category.
@@ -75,6 +91,25 @@ export function defaultSubCategory(p, linkedCategory) {
 // subtracted). Fully Returned lines are excluded and listed in a trailing block. Section
 // (§1245/1250) is included only when set. The header carries the "confirm with CPA"
 // disclaimer and the contract-funded note.
+// ── Funding source (who really funded the purchase) ─────────────────────────
+// Derived from "Paid by" + "Reimbursable", so there is one place to set it. Contract-funded purchases are already inside
+// the construction contract price and are not additional owner basis.
+export const FUNDING_SOURCES = ["Owner direct", "Contract (reimbursed by Sparrow)", "Contract (paid by Sparrow)"];
+// The fields to change so `fundingSource(...)` becomes `source`. Recorded reimbursement amounts, dates and draw numbers are
+// history and are never erased; an existing reimbursement status is kept when staying reimbursable; an owner payer (Kerry)
+// is kept, and switching away from Sparrow needs an owner so it defaults to Josh. Unknown source → no change.
+export function fundingSourcePatch(d, source) {
+  const wasSparrow = d && d.purchasedBy === CONTRACTOR_PURCHASER;
+  const owner = wasSparrow ? { purchasedBy: "Josh" } : {};
+  if (source === "Owner direct") return { ...owner, ownerPurchased: true, reimbursable: false, reimbursedBy: "", reimbursementStatus: "none" };
+  if (source === "Contract (reimbursed by Sparrow)") {
+    const st = d && d.reimbursementStatus && d.reimbursementStatus !== "none" ? d.reimbursementStatus : "pending";
+    return { ...owner, ownerPurchased: true, reimbursable: true, reimbursedBy: CONTRACTOR_PURCHASER, reimbursementStatus: st };
+  }
+  if (source === "Contract (paid by Sparrow)") return { purchasedBy: CONTRACTOR_PURCHASER, ownerPurchased: false, reimbursable: false, reimbursedBy: "", reimbursementStatus: "none" };
+  return {};
+}
+
 export function buildCostSegCsv(purchases) {
   const order = { "5-yr": 1, "7-yr": 2, "15-yr": 3, "27.5-yr": 4, "supplies": 5 };
   const sub = (p) => String(p.subCategory || "").trim();
@@ -111,6 +146,21 @@ export function buildCostSegCsv(purchases) {
   }
   flushClass();
   lines.push(blanks("GRAND TOTAL", round2(grandTotal)));
+  if (rows.length > 0) {
+    const by = new Map();
+    for (const p of rows) { const k = fundingSource(p); const e = by.get(k) || { n: 0, amt: 0 }; e.n += 1; e.amt += netCost(p); by.set(k, e); }
+    lines.push("");
+    lines.push(esc("By funding source — contract-funded items are already inside the construction contract price (not additional owner basis)"));
+    lines.push(["Funding Source", "Rows", "Cost Basis (net of refunds)"].map(esc).join(","));
+    let cn = 0, ca = 0;
+    for (const k of FUNDING_SOURCES) {
+      const e = by.get(k);
+      if (!e) continue;
+      lines.push([esc(k), esc(e.n), esc(round2(e.amt))].join(","));
+      if (k !== "Owner direct") { cn += e.n; ca += e.amt; }
+    }
+    if (cn > 0) lines.push([esc("Contract-funded total (not owner basis)"), esc(cn), esc(round2(ca))].join(","));
+  }
   if (returned.length > 0) {
     lines.push("");
     lines.push(esc("Returned (excluded)"));
