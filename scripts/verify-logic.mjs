@@ -440,7 +440,7 @@ console.log('Phase 1 — trades / statuses / asset classes:');
   assert.equal(suggestAssetClass('Kitchen & Dining'), '5-yr');
   assert.equal(suggestAssetClass('Supplies & Consumables'), 'supplies');
   assert.equal(suggestAssetClass('Window Treatments'), '5-yr');
-  assert.equal(suggestAssetClass('Closets & Shelving'), '27.5-yr');
+  assert.equal(suggestAssetClass('Closets & Shelving'), '5-yr');   // built-in closets added after construction
   assert.equal(assetClassLabel('supplies'), 'Supplies / expense (confirm with CPA)');
   assert.equal(assetClassLabel('5-yr'), '5-yr');
   ok('new trades suggest the right class; supplies has its CPA label');
@@ -804,7 +804,8 @@ console.log('Repairs — Sparrow-paid scope defaults, legacy Minoan, fixture cov
     .map(([trade, totalPaid]) => ({ ...mkF({ vendor: 'Minoan', purchasedBy: 'Josh', trade, totalPaid }), assetClass: '27.5-yr', placedInServiceDate: '2026-11-01' }));
   const { csv: csvA, count: countA } = buildCostSegCsv(fixA);
   assert.equal(countA, 6);
-  assert.equal(csvA.split('Contract (reimbursed by Sparrow)').length - 1, 6);
+  assert.equal(csvA.split('\n').filter(l => l.startsWith('"27.5-yr",') && l.includes('Contract (reimbursed by Sparrow)')).length, 6);   // data rows only (the funding breakdown also names the source)
+  assert.match(csvA, /"Contract \(reimbursed by Sparrow\)","6","7096.8"/);
   assert.match(csvA, /"GRAND TOTAL",,,,,"7096.8"/);
   ok('cost-seg CSV on fixture A: every one of the 6 Minoan lines carries Funding Source "Contract (reimbursed by Sparrow)" and the total is $7,096.80');
 
@@ -1675,7 +1676,7 @@ console.log('Phase 3 — matching, duplicates, address check, merge, filing (fix
   const closets = cPurchases.filter(p => p.trade === 'Closets & Shelving'), shades = cPurchases.filter(p => p.trade === 'Window Treatments');
   assert.equal(closets.length, 10); assert.equal(shades.length, 1);
   assert.equal(Math.round(closets.reduce((s, p) => s + p.totalPaid, 0) * 100) / 100, 9255);
-  assert.ok(closets.every(p => p.allowanceCategory === 'Shelving' && p.assetClass === '27.5-yr' && p.room));
+  assert.ok(closets.every(p => p.allowanceCategory === 'Shelving' && p.assetClass === '5-yr' && p.room));
   assert.deepEqual([shades[0].qty, shades[0].totalPaid, shades[0].allowanceCategory, shades[0].assetClass], [22, 9732, CONTRACTOR_SCOPE, '5-yr']);
   assert.ok(cPurchases.every(p => p.docType === 'statement' && p.paymentConfirmed === false && p.lienWaiverReceived === false && p.ownerPurchased === false && p.reimbursable === false && p.tax === 0 && p.shipping === 0 && p.fees === 0));
   assert.equal(new Set(cPurchases.map(p => p.orderGroupId)).size, 1);

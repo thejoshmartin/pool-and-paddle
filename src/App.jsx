@@ -11,7 +11,7 @@ import {
   defaultAllowanceFor, reimbursementDefaultsFor, payerChangePatch, normalizePurchase, netCost, paymentBadge,
   summarizePurchases, fundingSource, reimbursementsDue, allowanceCredits, allowancePool,
   groupByOrder, newOrderGroupId, returnsClosingSoon, localISODate, daysBetween, statusChangePatch, formDefaultsTouched,
-  purchaseComputedTotal, totalSuggestionNeeded, defaultSubCategory,
+  purchaseComputedTotal, totalSuggestionNeeded, defaultSubCategory, FUNDING_SOURCES, fundingSourcePatch, reclassifyPlan,
 } from "./lib/purchases-logic.js";
 import { matchesFinishSearch, buildRoomCopies, mergeFinishes, finishItemField, furnitureField, roomField, tombstone, BUDGET_FIELD, partitionFinishFields } from "./lib/design-logic.js";
 import { bundleIdFromHtml, isNewVersionAvailable } from "./lib/app-version.js";
@@ -3573,6 +3573,7 @@ function PurchaseForm({ initial, onSave, onCancel, propertyId, isMobile, draftKe
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
         {field("Paid by", <select style={ppInput} value={d.purchasedBy} onChange={e => { const v = e.target.value; const patch = { purchasedBy: v, ownerPurchased: v !== CONTRACTOR_PURCHASER }; if (!allowanceTouched.current) patch.allowanceCategory = allowanceFor(d.trade, v); Object.assign(patch, !reimbTouched.current ? reimbursementDefaultsFor(d.vendor, v, reimbursableVendors) : payerChangePatch(d, v, reimbursableVendors)); set(patch); }}><option value="">—</option>{PURCHASED_BY_OPTIONS.map(p => <option key={p} value={p}>{p}</option>)}</select>)}
+        {field("Funding source", <select style={ppInput} value={fundingSource(d)} onChange={e => { reimbTouched.current = true; const patch = fundingSourcePatch(d, e.target.value); if (!allowanceTouched.current) patch.allowanceCategory = allowanceFor(d.trade, patch.purchasedBy ?? d.purchasedBy); set(patch); }}>{FUNDING_SOURCES.map(f => <option key={f} value={f}>{f}</option>)}</select>)}
         {field("Payment method", <select style={ppInput} value={d.paymentMethod} onChange={e => set({ paymentMethod: e.target.value })}><option value="">—</option>{PAYMENT_METHODS.map(p => <option key={p} value={p}>{p}</option>)}</select>)}
         {field("Whose money?", (
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.charcoal, padding: "9px 0" }}>
@@ -3914,6 +3915,15 @@ function ReceiptInboxPanel({ inbox, loaded, loadError, canUse, uploads, onUpload
 }
 
 function PurchasesView({ purchases, activeProperty, onSave, onDelete, onReceiptsChange, onAddLine, onAddToShopping, shoppingItems, reimbursableVendors, inboxPanel, focusPurchaseId, focusPurchaseMode, onFocusHandled, propertyInServiceDate, onSetInServiceDate }) {
+  // One-time asset-class corrections (e.g. closets 27.5-yr → 5-yr): offered only while some saved purchase still needs it.
+  const reclass = useMemo(() => reclassifyPlan(purchases), [purchases]);
+  const reclassing = useRef(false);
+  const [reclassBusy, setReclassBusy] = useState(false);
+  const applyReclass = async () => {
+    if (reclassing.current) return;
+    reclassing.current = true; setReclassBusy(true);
+    try { await Promise.all(reclass.map(r => onSave(r.purchase))); } finally { reclassing.current = false; setReclassBusy(false); }
+  };
   const [editingId, setEditingId] = useState(null);   // id | "new" | null
   const [expandedId, setExpandedId] = useState(null);
   const [shopNotice, setShopNotice] = useState(null);   // result of "Add to Shopping list"
@@ -4102,6 +4112,14 @@ function PurchasesView({ purchases, activeProperty, onSave, onDelete, onReceipts
           <input type="date" value={propertyInServiceDate || ""} onChange={e => onSetInServiceDate && onSetInServiceDate(e.target.value)} style={{ ...ppInput, maxWidth: 180 }} />
           <span style={{ fontSize: 11, color: C.textMuted }}>Defaults the placed-in-service date on new purchases.</span>
         </div>
+        {reclass.length > 0 && (
+          <div role="status" style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", background: C.warnBg, borderRadius: 10, padding: "10px 14px" }}>
+            <span style={{ fontSize: 13, color: C.warnText, fontWeight: 600, flex: "1 1 260px" }}>
+              {reclass.length} purchase{reclass.length > 1 ? "s" : ""} ({fmtUSD(reclass.reduce((n, r) => n + netCost(r.purchase), 0))}) still classed {reclass[0].rule.from}. {reclass[0].rule.label}.
+            </span>
+            <button disabled={reclassBusy} onClick={applyReclass} style={{ padding: "9px 16px", minHeight: 44, borderRadius: 8, border: `1px solid ${C.mint}`, background: C.mint, color: C.white, fontFamily: font, fontSize: 13, fontWeight: 700, cursor: reclassBusy ? "default" : "pointer", opacity: reclassBusy ? 0.6 : 1 }}>{reclassBusy ? "Updating…" : `Update to ${reclass[0].rule.to}`}</button>
+          </div>
+        )}
       </div>
 
       {/* Search */}
