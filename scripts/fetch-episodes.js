@@ -10,6 +10,7 @@
  */
 
 import { writeFileSync, existsSync, readFileSync } from "fs";
+import { parseEpNumber, cleanTitle } from "../src/lib/episode-parse.js";
 
 const WP_BASE = "https://thanksforvisiting.com/wp-json/wp/v2";
 const PER_PAGE = 100; // WP API max
@@ -61,21 +62,6 @@ function stripHtml(html) {
     .replace(/&#8212;/g, "—")
     .replace(/&[#\w]+;/g, "")
     .replace(/\s+/g, " ")
-    .trim();
-}
-
-function parseEpNumber(title) {
-  const m = title.match(/^(\d+)[\.\:\s]/);
-  if (m) return parseInt(m[1]);
-  const m2 = title.match(/\(Episode\s+(\d+)\)/i);
-  if (m2) return parseInt(m2[1]);
-  return null;
-}
-
-function cleanTitle(title) {
-  return title
-    .replace(/^(\d+)[\.\:]\s*/, "")
-    .replace(/\s*\(Episode\s+\d+\)\s*$/i, "")
     .trim();
 }
 
