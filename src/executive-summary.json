@@ -1,7 +1,7 @@
 {
   "generatedDate": "2026-11-29",
-  "totalEpisodes": 565,
-  "nonGimmickCount": 562,
+  "totalEpisodes": 563,
+  "nonGimmickCount": 560,
   "categories": [
     {
       "name": "Operations",
@@ -257,8 +257,8 @@
     },
     {
       "name": "Getting Started",
-      "count": 52,
-      "criticalHighCount": 22,
+      "count": 51,
+      "criticalHighCount": 21,
       "topEpisodes": [
         {
           "ep": 11,
@@ -371,8 +371,8 @@
     },
     {
       "name": "Guest Experience",
-      "count": 50,
-      "criticalHighCount": 30,
+      "count": 49,
+      "criticalHighCount": 29,
       "topEpisodes": [
         {
           "ep": 574,
@@ -797,7 +797,7 @@
     },
     {
       "tag": "guest experience",
-      "count": 37
+      "count": 36
     },
     {
       "tag": "scaling",
@@ -813,7 +813,7 @@
     },
     {
       "tag": "insurance",
-      "count": 28
+      "count": 27
     },
     {
       "tag": "direct bookings",
@@ -828,12 +828,12 @@
       "count": 24
     },
     {
-      "tag": "amenities",
+      "tag": "pricelabs",
       "count": 23
     },
     {
-      "tag": "pricelabs",
-      "count": 23
+      "tag": "amenities",
+      "count": 22
     },
     {
       "tag": "operations",
@@ -900,11 +900,11 @@
       "count": 15
     },
     {
-      "tag": "reviews",
-      "count": 15
+      "tag": "automation",
+      "count": 14
     },
     {
-      "tag": "automation",
+      "tag": "branding",
       "count": 14
     }
   ],
